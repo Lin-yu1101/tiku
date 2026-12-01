@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3eee4">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f3eee4'/%3E%3Crect x='6' y='5' width='20' height='22' fill='none' stroke='%231c1a16' stroke-width='1.5'/%3E%3Crect x='10' y='9' width='12' height='2' fill='%231c1a16'/%3E%3Crect x='10' y='14' width='12' height='1' fill='%23a89d89'/%3E%3Crect x='10' y='18' width='8' height='1' fill='%23a89d89'/%3E%3Ccircle cx='21' cy='23' r='2' fill='%237d242c'/%3E%3C/svg%3E">
+<meta property="og:title" content="使用与版权声明 · 题库">
+<meta property="og:description" content="个人复习题库的使用范围与版权说明。">
+<meta property="og:locale" content="zh_CN">
+<title>使用与版权声明 · 题库</title>
+<style>
+  :root{
+    color-scheme:light;
+    --paper:#f3eee4; --paper-2:#eae3d6;
+    --ink:#1c1a16; --ink-soft:#4d483f; --ink-faint:#8b8272;
+    --rule:#cec4b2; --red:#7d242c;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+    --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font:16px/1.82 var(--serif);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.04;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  }
+  ::selection{background:var(--ink);color:var(--paper)}
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  a{color:var(--ink-soft)}
+  .app{max-width:820px;margin:0 auto;padding:0 28px 72px}
+
+  .masthead{
+    margin:24px 0 0;
+    border-top:3px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+    display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;
+    padding:11px 0;
+    font-family:var(--sans);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  .masthead .right{text-align:right}
+
+  .eyebrow{
+    margin:40px 0 8px;
+    font-family:var(--sans);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  .eyebrow::before{
+    content:"";display:inline-block;width:22px;height:1px;margin-right:10px;
+    vertical-align:middle;background:var(--red);
+  }
+  h1{
+    margin:0 0 14px;
+    font-size:clamp(42px,7.4vw,68px);
+    font-weight:400;line-height:1.02;letter-spacing:-.03em;
+  }
+  h1 em{color:var(--red);font-style:italic}
+  .deck{
+    margin:0 0 8px;max-width:58ch;
+    font-size:17px;line-height:1.7;color:var(--ink-soft);
+  }
+  .meta{
+    margin:18px 0 0;
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);
+  }
+
+  section{border-top:1px solid var(--rule);margin-top:30px;padding-top:20px}
+  h2{
+    margin:0 0 12px;
+    font-family:var(--sans);font-size:10px;font-weight:500;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  h2 b{color:var(--red);font-weight:400;margin-right:9px}
+  p{margin:0 0 10px}
+  ul{margin:0 0 10px;padding-left:20px}
+  li{margin:4px 0}
+  li::marker{color:var(--rule)}
+  .note{
+    margin-top:14px;padding-left:14px;border-left:2px solid var(--red);
+    font-style:italic;color:var(--ink-soft);font-size:14.5px;
+  }
+
+  .actions{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    margin-top:44px;padding-top:24px;border-top:1px solid var(--rule);
+  }
+  .btn{
+    appearance:none;display:inline-flex;align-items:center;gap:0;
+    padding:13px 20px;border:1px solid var(--ink);border-radius:0;
+    background:var(--ink);color:var(--paper);
+    font-family:var(--sans);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s,color .2s;
+  }
+  .btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+  .btn--ghost{background:transparent;color:var(--ink-soft);border-color:var(--rule)}
+  .btn--ghost:hover{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn-arrow{margin-left:14px;font-size:12px;transition:transform .2s}
+  .btn:hover .btn-arrow{transform:translateX(4px)}
+
+  .foot{
+    margin-top:36px;padding-top:16px;border-top:1px solid var(--rule);
+    font-family:var(--sans);font-size:9px;letter-spacing:.05em;line-height:1.9;
+    color:var(--ink-faint);text-align:center;
+  }
+
+  @media (max-width:620px){
+    .app{padding:0 18px 56px}
+    .masthead{grid-template-columns:1fr auto;margin-top:16px}
+    .masthead .mid{display:none}
+    h1{font-size:clamp(38px,11vw,52px)}
+    .deck{font-size:16px}
+    .actions{flex-direction:column;align-items:stretch}
+    .btn{justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead">
+    <span>题库</span>
+    <span class="mid">Notice · Terms of Use</span>
+    <span class="right">NOTICE — 01</span>
+  </header>
+
+  <p class="eyebrow">Notice · Terms of Use</p>
+  <h1>使用与<br><em>版权声明</em></h1>
+  <p class="deck">这是个人复习用的本地题库。以下说明它的性质、内容来源与使用边界。</p>
+  <p class="meta">更新于 2026 年 12 月 1 日</p>
+
+  <section>
+    <h2><b>01</b>性质</h2>
+    <p>这是一个<strong>个人复习用</strong>的本地题库页面，不是公开发布的产品，也不是官方考试资料。</p>
+    <ul>
+      <li>页面代码：仅限个人学习使用，未经许可不得商用或再分发。</li>
+      <li>题库数据：由个人课程材料、教材和往届资料整理生成，仅用于本人复习。</li>
+      <li>不保证题目、答案、解析的完整性和正确性；考试重点以教材、课程大纲和教师要求为准。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><b>02</b>第三方内容</h2>
+    <ul>
+      <li>题目和知识点可能来源于课程教材、课件、试题及教师讲义，其版权归原作者和出版社所有。</li>
+      <li>高数部分参照赵树嫄主编《经济应用数学基础（一）微积分》第五版（中国人民大学出版社）的章节结构整理。</li>
+      <li>其他课程材料版权归对应作者和出版方。</li>
+      <li>本页面不主张对上述内容拥有版权，也不将其用于商业用途。</li>
+      <li>如权利人认为使用不当，请联系删除。</li>
+    </ul>
+    <p class="note">题目与材料仅作个人复习，不构成官方考试资料，也不代表任课教师的命题范围。</p>
+  </section>
+
+  <section>
+    <h2><b>03</b>界面与实现</h2>
+    <ul>
+      <li>功能组织参考了公开题库应用的常见做法（练习 / 复习 / 考试、错题本、收藏）。</li>
+      <li>页面代码与视觉样式均为独立实现，未复制任何第三方站点的代码、样式或素材。</li>
+      <li>与任何第三方题库站点无关联、无授权关系。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><b>04</b>AI 生成内容</h2>
+    <ul>
+      <li>部分题库、笔记和解析由 AI 辅助整理，可能存在错误或与教材表述不一致。</li>
+      <li>AI 解析功能会把题目发送到用户自行配置的模型接口；API Key 只保存在本机浏览器。</li>
+      <li>使用前请对照教材和老师要求核对。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><b>05</b>隐私</h2>
+    <ul>
+      <li>打卡、错题、收藏、设置等只保存在本机浏览器 localStorage，不上传服务器。</li>
+      <li>除用户主动配置并调用 AI 接口外，页面不向外部发送数据。</li>
+    </ul>
+  </section>
+
+  <div class="actions">
+    <a class="btn" href="index.html">返回题库<span class="btn-arrow">→</span></a>
+  </div>
+
+  <footer class="foot">
+    题库 · 个人复习用 · 非商业 · 不构成官方考试资料
+  </footer>
+
+</div>
+</body>
+</html>
