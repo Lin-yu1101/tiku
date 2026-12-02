@@ -1039,12 +1039,16 @@ function renderQuestion(){
   $('#prevBtn').disabled = quiz.pos === 0;
   if(open){
     $('#qText').textContent = d.q;
-    const canDraft = quiz.mode === 'practice';
+    const canDraft = quiz.mode !== 'review';
+    const canGrade = quiz.mode === 'practice';
     $('#draftBox').hidden = !canDraft;
     $('#openDraft').value = drafts[d.i] || '';
+    $('#openDraft').placeholder = quiz.mode === 'exam'
+      ? '考试中可写草稿，交卷后不计分。'
+      : '写要点即可；显示参考答案后可以让 AI 批改。';
     $('#draftState').textContent = drafts[d.i] ? '已保存' : '';
     $('#revealBtn').hidden = quiz.mode === 'exam';
-    $('#gradeBtn').hidden = !canDraft;
+    $('#gradeBtn').hidden = !canGrade;
     $('#gradeState').textContent = '';
     const cachedGrade = gradeCache[d.i];
     $('#gradeText').textContent = cachedGrade ? 'AI 批改：' + cachedGrade : '';
