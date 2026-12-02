@@ -165,6 +165,12 @@
   .mode:hover{border-color:var(--ink)}
   .mode.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   .mode.on span{color:rgba(243,238,228,.6)}
+  .py-entry{
+    margin:-6px 0 18px;text-align:right;
+    font-family:var(--sans);font-size:10px;letter-spacing:.08em;
+  }
+  .py-entry a{color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px}
+  .py-entry a:hover{color:var(--red)}
 
   /* ---------- tiles ---------- */
   .tiles{
@@ -578,6 +584,7 @@
       <button class="mode review" data-mode="review"><b>复习</b><span>答案解析</span></button>
       <button class="mode exam" data-mode="exam"><b>考试</b><span>限时禁答</span></button>
     </div>
+    <p class="py-entry"><a href="python.html">Python 上机 · 练习 →</a></p>
 
     <div class="card">
       <div class="row" id="durRow" hidden>
@@ -591,6 +598,10 @@
       <div class="row">
         <span class="label">题库</span>
         <div class="chips" id="bankChips"></div>
+      </div>
+      <div class="row" id="unitRow" hidden>
+        <span class="label">单元</span>
+        <div class="chips" id="unitChips"></div>
       </div>
       <div class="row">
         <span class="label">题型</span>
@@ -808,6 +819,7 @@ const state = {
   duration: 20,
   banks: new Set(BANKS.map(b => b.id)),
   cats: new Set(CATS.map(c => c.id)),
+  unit: 'all',
   shuffleQ: true,
   shuffleOpt: true,
   autoNext: false,
@@ -821,6 +833,7 @@ state.cats = new Set(load(KEY + '-cats', Array.from(state.cats || [])));
 // 题库文件删减后，清掉 localStorage 里已不存在的题库 id
 state.banks = new Set(Array.from(state.banks).filter(id => BANKS.some(b => b.id === id)));
 state.cats = new Set(Array.from(state.cats).filter(id => CATS.some(c => c.id === id)));
+state.unit = 'all';
 const savedAI = state.ai || {};
 state.ai = {
   base: savedAI.base || AI_DEFAULT.base,
@@ -832,6 +845,14 @@ if(!state.cats.size) state.cats = new Set(CATS.map(c => c.id));
 
 let stats = load(KEY_STATS, {});
 let fav = new Set(load(KEY_FAV, []));
+// 高数题库删减后题序变化：清一次 gs 的做题记录和收藏，避免错位。
+if(window.TIKU_BANK_VERSIONS && window.TIKU_BANK_VERSIONS.gs >= 4 && !localStorage.getItem('tiku-gs-bank-v4-cleared')){
+  Object.keys(stats).forEach(function(k){ if(k.indexOf('gs-')===0) delete stats[k]; });
+  fav = new Set(Array.from(fav).filter(function(id){ return String(id).indexOf('gs-')!==0; }));
+  save(KEY_STATS, stats);
+  save(KEY_FAV, [...fav]);
+  localStorage.setItem('tiku-gs-bank-v4-cleared', '1');
+}
 let checkin = load(KEY_CHECK, {});
 let explCache = load(KEY_EXP, {});
 let drafts = load(KEY_DRAFT, {});
@@ -893,6 +914,33 @@ function renderBanks(){
   add.className = 'chip'; add.textContent = '+ 选择题库';
   add.onclick = openBankSheet;
   box.appendChild(add);
+  renderUnits();
+}
+function renderUnits(){
+  const row = $('#unitRow'), box = $('#unitChips');
+  if(!row || !box) return;
+  const selected = BANKS.filter(b => state.banks.has(b.id));
+  if(selected.length !== 1 || !selected[0].units || !selected[0].units.length){
+    row.hidden = true;
+    state.unit = 'all';
+    return;
+  }
+  const bank = selected[0];
+  if(state.unit !== 'all' && !bank.units.some(u => u.name === state.unit)) state.unit = 'all';
+  row.hidden = false;
+  box.innerHTML = '';
+  const all = document.createElement('button');
+  all.className = 'chip' + (state.unit === 'all' ? ' on' : '');
+  all.innerHTML = '全部 <small>' + bank.count + '</small>';
+  all.onclick = () => { state.unit = 'all'; renderUnits(); updatePoolHint(); };
+  box.appendChild(all);
+  bank.units.forEach(u => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.unit === u.name ? ' on' : '');
+    b.innerHTML = esc(u.name) + ' <small>' + u.count + '</small>';
+    b.onclick = () => { state.unit = u.name; renderUnits(); updatePoolHint(); };
+    box.appendChild(b);
+  });
 }
 function renderCats(){
   const box = $('#catChips'); box.innerHTML = '';
@@ -909,12 +957,21 @@ function renderCats(){
   });
 }
 function pool(){
-  return DATA.filter(d => state.banks.has(d.b) && state.cats.has(catOf(d.t)));
+  return DATA.filter(d => state.banks.has(d.b) && state.cats.has(catOf(d.t)) && (state.unit === 'all' || d.u === state.unit));
 }
 function updatePoolHint(){
   const n = pool().length;
-  const nb = state.banks.size;
-  $('#poolHint').textContent = '当前范围 ' + n + ' 题' + (nb > 1 ? '（' + nb + ' 个题库混合）' : '') + '；本轮 ' + (state.amount ? Math.min(state.amount, n) : n) + ' 题';
+  const selected = BANKS.filter(b => state.banks.has(b.id));
+  let where;
+  if(selected.length === 1){
+    where = selected[0].name;
+    if(state.unit !== 'all') where += ' · ' + state.unit;
+  }else{
+    where = state.banks.size + ' 个题库混合';
+  }
+  $('#poolHint').textContent = '当前范围 ' + n + ' 题（' + where + '）；本轮 ' + (state.amount ? Math.min(state.amount, n) : n) + ' 题';
+  const sub = $('#startSub');
+  if(sub) sub.textContent = '共 ' + n + ' 题可选';
 }
 function syncToggles(){
   $('#shuffleQ').checked = state.shuffleQ;

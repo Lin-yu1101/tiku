@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3eee4">
+<title>Python 上机 · 练习</title>
+<style>
+  :root{
+    color-scheme:light;
+    --paper:#f3eee4; --paper-2:#eae3d6; --paper-3:#e2dacb;
+    --ink:#1c1a16; --ink-soft:#4d483f; --ink-faint:#8b8272;
+    --rule:#cec4b2; --rule-dark:#a89d89;
+    --accent:#7d242c; --accent-2:#9c3a43;
+    --ok:#3e5f47; --okbg:rgba(62,95,71,.07);
+    --bad:#8f2f3a; --badbg:rgba(143,47,58,.06);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+    --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--paper);color:var(--ink);font:15px/1.7 var(--serif);-webkit-font-smoothing:antialiased}
+  body::after{
+    content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.04;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  }
+  ::selection{background:var(--ink);color:var(--paper)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  button,textarea{font-family:inherit}
+  a{color:var(--ink-soft)}
+  .app{max-width:1180px;margin:0 auto;padding:0 28px 80px}
+  .masthead{
+    margin:24px 0 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);
+    display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;padding:12px 0;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:32px;height:32px;border:1px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-size:15px}
+  .brand h1{margin:0;font-size:20px;font-weight:400;letter-spacing:.08em}
+  .brand p{margin:2px 0 0;font-family:var(--sans);font-size:9px;letter-spacing:.12em;color:var(--ink-faint)}
+  .mid{font-family:var(--sans);font-size:9px;letter-spacing:.2em;color:var(--ink-faint);white-space:nowrap}
+  .back{
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+    text-decoration:none;color:var(--ink-soft);border:1px solid var(--rule);padding:8px 12px;
+  }
+  .back:hover{border-color:var(--ink);color:var(--ink)}
+  .eyebrow{margin:30px 0 10px;font-family:var(--sans);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+  .eyebrow::before{content:"";display:inline-block;width:22px;height:1px;margin-right:10px;vertical-align:middle;background:var(--accent)}
+  h1.title{margin:0 0 10px;font-size:clamp(34px,5vw,54px);font-weight:400;line-height:1.08;letter-spacing:-.025em}
+  h1.title em{color:var(--accent);font-style:italic}
+  .deck{margin:0 0 8px;max-width:65ch;font-size:16px;color:var(--ink-soft)}
+  .meta{margin:10px 0 22px;font-family:var(--sans);font-size:9.5px;letter-spacing:.08em;color:var(--ink-faint)}
+
+  .layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;align-items:start}
+  .task-list{border-top:1px solid var(--ink);position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto}
+  .task-list-head{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:9px;letter-spacing:.12em;color:var(--ink-faint)}
+  .task-btn{
+    appearance:none;display:flex;width:100%;gap:8px;align-items:baseline;text-align:left;
+    background:transparent;border:0;border-bottom:1px solid var(--rule);padding:10px 4px;
+    cursor:pointer;color:var(--ink-soft);font-family:var(--serif);font-size:13.5px;line-height:1.4;
+  }
+  .task-btn:hover{background:rgba(28,26,22,.035);padding-left:10px}
+  .task-btn.active{background:var(--paper-2);box-shadow:inset 3px 0 0 var(--accent);color:var(--ink);padding-left:10px}
+  .task-btn .id{font-family:var(--mono);font-size:10px;color:var(--ink-faint);flex:none}
+  .task-btn .ttl{flex:1}
+  .task-btn .lec{font-family:var(--sans);font-size:8.5px;color:var(--ink-faint);white-space:nowrap}
+  .task-btn .done{color:var(--ok);font-size:11px;flex:none}
+  .source-filter{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .sf-chip{appearance:none;border:1px solid var(--rule);background:transparent;color:var(--ink-faint);padding:4px 8px;font-family:var(--sans);font-size:9px;letter-spacing:.06em;cursor:pointer}
+  .sf-chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .task-group{display:flex;justify-content:space-between;padding:10px 4px 4px;font-family:var(--sans);font-size:9px;letter-spacing:.1em;color:var(--ink-faint);border-bottom:1px solid var(--rule)}
+
+  .panel{border:1px solid var(--rule);padding:22px 24px}
+  .task-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+  .task-head h2{margin:0;font-size:21px;font-weight:400}
+  .task-head .tag{font-family:var(--sans);font-size:9px;letter-spacing:.1em;color:var(--ink-faint);border:1px solid var(--rule);padding:2px 7px}
+  .task-head .status{margin-left:auto;font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;color:var(--ink-faint)}
+  .stmt{font-size:14px;line-height:1.8;color:var(--ink-soft);margin-bottom:16px}
+  .stmt strong{color:var(--ink)}
+  .stmt code{font-family:var(--mono);font-size:12px;background:var(--paper-2);border:1px solid var(--rule);padding:0 4px;color:var(--ink)}
+  .stmt pre,.solution pre,.out pre{
+    background:var(--paper-2);border:1px solid var(--rule);
+    padding:10px 12px;overflow:auto;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--ink);
+  }
+  .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 6px;font-family:var(--sans);font-size:9px;letter-spacing:.12em;color:var(--ink-faint)}
+  .label-row .hint{letter-spacing:.02em}
+  textarea{width:100%;border:1px solid var(--rule);background:rgba(234,227,214,.55);color:var(--ink);padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.65;outline:none;resize:vertical}
+  textarea:focus{border-color:var(--ink)}
+  #code{min-height:300px;tab-size:4}
+  #stdin{min-height:64px;font-size:12px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+  .btn{
+    appearance:none;border:1px solid var(--rule);background:transparent;color:var(--ink-soft);
+    padding:9px 14px;font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  }
+  .btn:hover{border-color:var(--ink);color:var(--ink)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .status{margin:10px 0;font-family:var(--sans);font-size:10px;letter-spacing:.05em;color:var(--ink-faint);min-height:1.4em}
+  .status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+  .out{margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}
+  .out-line{font-family:var(--sans);font-size:9.5px;letter-spacing:.08em;margin:8px 0 4px;color:var(--ink-faint)}
+  .case{padding:10px 0;border-bottom:1px solid var(--rule)}
+  .case:last-child{border-bottom:0}
+  .case .case-head{font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;margin-bottom:5px}
+  .case.pass .case-head{color:var(--ok)} .case.fail .case-head{color:var(--bad)}
+  .case .kv{font-family:var(--mono);font-size:11px;color:var(--ink-soft);white-space:pre-wrap;word-break:break-word}
+  .solution{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+  .solution.hidden{display:none}
+  .solution pre{max-height:320px}
+  .foot{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px;font-family:var(--sans);font-size:9px;line-height:1.9;letter-spacing:.04em;color:var(--ink-faint);text-align:center}
+  .foot a{color:var(--ink-soft)}
+  @media (max-width:860px){
+    .app{padding:0 18px 60px}
+    .masthead{grid-template-columns:1fr auto;margin-top:16px}
+    .masthead .mid{display:none}
+    .layout{grid-template-columns:1fr}
+    .task-list{position:static;max-height:260px;overflow:auto;border-bottom:1px solid var(--ink)}
+    .panel{padding:18px 16px}
+    #code{min-height:240px}
+  }
+  @media print{body::after{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead">
+    <div class="brand">
+      <div class="logo">题</div>
+      <div><h1>题库</h1><p>Python 上机 · 练习</p></div>
+    </div>
+    <span class="mid">Practice Judge · Python 3</span>
+    <a class="back" href="index.html">← 返回题库</a>
+  </header>
+
+  <p class="eyebrow">Python · 大学计算机</p>
+  <h1 class="title">上机<em>练习</em></h1>
+  <p class="deck">课内原题（十五题 + 第 13 周平台字典/函数题）＋ 课外组合类型题。写代码、运行、提交判题；样例之外还有测试点。</p>
+  <p class="meta">课内 33 题 · 课外 8 题 · 浏览器内运行 Python（Pyodide）· 首次运行需联网 · 代码自动保存在本机</p>
+
+  <div class="layout">
+    <nav class="task-list" id="taskList">
+      <div class="task-list-head"><span>题目</span><span id="progress">0 / 41</span></div>
+      <div class="source-filter" id="sourceFilter"></div>
+      <div id="taskButtons"></div>
+    </nav>
+
+    <main class="panel">
+      <div class="task-head">
+        <h2 id="taskTitle">—</h2>
+        <span class="tag" id="taskLecture"></span>
+        <span class="tag" id="taskSource"></span>
+        <span class="status" id="runtimeStatus">运行时加载中…</span>
+      </div>
+      <div class="stmt" id="statement"></div>
+
+      <div class="label-row"><span>你的代码</span><span class="hint">Tab = 4 空格</span></div>
+      <textarea id="code" spellcheck="false"></textarea>
+
+      <div class="label-row"><span>运行输入</span><span class="hint">默认取第一个测试点</span></div>
+      <textarea id="stdin" spellcheck="false"></textarea>
+
+      <div class="actions">
+        <button class="btn primary" id="submitBtn">提交判题</button>
+        <button class="btn" id="runBtn">运行</button>
+        <button class="btn" id="solutionBtn">参考答案</button>
+        <button class="btn" id="resetBtn">重置</button>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="out" id="out" hidden></div>
+
+      <div class="solution hidden" id="solutionBox">
+        <div class="label-row"><span>参考答案</span><button class="btn" id="fillSolution" type="button">填入编辑器</button></div>
+        <pre id="solutionCode"></pre>
+      </div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    仅限个人复习使用 · 题目与测试点来自个人课程练习材料 · 非官方考试平台 · <a href="NOTICE.html">使用与版权声明</a>
+  </footer>
+</div>
+
+<script src="data/python_exercises.js"></script>
+<script>
+(function(){
+'use strict';
+const EX = window.PY_EXERCISES || [];
+const KEY_CODE = 'py-code-v1';
+const KEY_PROG = 'py-progress-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function load(k, def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let codes = load(KEY_CODE, {});
+let progress = load(KEY_PROG, {});
+let sourceFilter = 'all';
+let currentId = EX[0] ? EX[0].id : null;
+let worker = null, seq = 0, pending = {}, ready = false;
+
+function norm(s){
+  s = String(s == null ? '' : s).replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const lines = s.split('\n').map(x => x.replace(/[ \t]+$/,''));
+  while(lines.length && lines[lines.length-1] === '') lines.pop();
+  while(lines.length && lines[0] === '') lines.shift();
+  return lines.join('\n');
+}
+function setStatus(text, cls){ const el=$('#status'); el.textContent=text||''; el.className='status'+(cls?' '+cls:''); }
+function setRuntime(text, cls){ const el=$('#runtimeStatus'); el.textContent=text; el.className='status'+(cls?' '+cls:''); }
+
+function startWorker(){
+  if(worker) worker.terminate();
+  ready = false;
+  setRuntime('运行时加载中…');
+  worker = new Worker('py-worker.js');
+  worker.onmessage = e => {
+    const d = e.data || {};
+    if(d.type === 'ready'){ ready = true; setRuntime('Python 3 已就绪', 'ok'); }
+    else if(d.type === 'load-error'){ setRuntime('加载失败：' + d.error, 'bad'); }
+    else if(d.id && pending[d.id]){ const cb = pending[d.id]; delete pending[d.id]; cb(d.result); }
+  };
+  worker.onerror = e => { setRuntime('运行时错误：' + (e.message || 'unknown'), 'bad'); ready = false; };
+}
+
+function runCase(code, stdin){
+  return new Promise(resolve => {
+    const id = ++seq;
+    let settled = false;
+    const timer = setTimeout(() => {
+      if(settled) return;
+      settled = true;
+      delete pending[id];
+      setStatus('超时：可能死循环，已重启运行时', 'bad');
+      startWorker();
+      resolve({ok:false, out:'', err:'运行超时（> 8 秒）'});
+    }, 8000);
+    pending[id] = res => {
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(res || {ok:false, out:'', err:'空结果'});
+    };
+    worker.postMessage({id, code, stdin});
+  });
+}
+
+function renderFilter(){
+  const box = $('#sourceFilter');
+  box.innerHTML = '';
+  const counts = { all: EX.length, '课内': 0, '课外': 0 };
+  EX.forEach(x => { counts[x.source] = (counts[x.source] || 0) + 1; });
+  [['all','全部'],['课内','课内原题'],['课外','课外题']].forEach(([v,label]) => {
+    const b = document.createElement('button');
+    b.className = 'sf-chip' + (sourceFilter === v ? ' on' : '');
+    b.textContent = label + ' ' + (counts[v] || 0);
+    b.onclick = () => { sourceFilter = v; renderList(); };
+    box.appendChild(b);
+  });
+}
+function renderList(){
+  const box = $('#taskButtons');
+  box.innerHTML = '';
+  renderFilter();
+  const list = sourceFilter === 'all' ? EX : EX.filter(x => x.source === sourceFilter);
+  const origins = [];
+  list.forEach(x => { if(origins.indexOf(x.origin) < 0) origins.push(x.origin); });
+  origins.forEach(origin => {
+    const group = list.filter(x => x.origin === origin);
+    const head = document.createElement('div');
+    head.className = 'task-group';
+    head.innerHTML = '<span>' + esc(origin) + '</span><span>' + group.length + '</span>';
+    box.appendChild(head);
+    group.forEach(x => {
+      const b = document.createElement('button');
+      b.className = 'task-btn' + (x.id === currentId ? ' active' : '');
+      b.innerHTML = '<span class="id">' + esc(x.id) + '</span><span class="ttl">' + esc(x.title) +
+        '</span><span class="lec">' + esc(x.lecture) + '</span>' +
+        (progress[x.id] ? '<span class="done">✓</span>' : '');
+      b.onclick = () => selectTask(x.id);
+      box.appendChild(b);
+    });
+  });
+  const done = EX.filter(x => progress[x.id]).length;
+  $('#progress').textContent = done + ' / ' + EX.length;
+}
+
+function selectTask(id){
+  currentId = id;
+  const x = EX.find(t => t.id === id);
+  if(!x) return;
+  $('#taskTitle').textContent = x.title;
+  $('#taskLecture').textContent = x.lecture;
+  $('#taskSource').textContent = x.origin;
+  $('#statement').innerHTML = x.statementHtml;
+  $('#code').value = codes[id] || '# ' + id + ' ' + x.title + '\n\n';
+  $('#stdin').value = (x.cases[0] && x.cases[0].stdin) || '';
+  $('#solutionCode').textContent = x.solution;
+  $('#solutionBox').classList.add('hidden');
+  $('#out').hidden = true;
+  $('#out').innerHTML = '';
+  setStatus('');
+  renderList();
+}
+
+function saveCode(){
+  if(!currentId) return;
+  codes[currentId] = $('#code').value;
+  save(KEY_CODE, codes);
+}
+
+function showRun(res){
+  const box = $('#out');
+  box.hidden = false;
+  let html = '';
+  if(res.err) html += '<div class="out-line">错误</div><pre>' + esc(res.err) + '</pre>';
+  html += '<div class="out-line">输出</div><pre>' + esc(res.out || '（无输出）') + '</pre>';
+  box.innerHTML = html;
+}
+
+async function runOne(){
+  if(!currentId) return;
+  saveCode();
+  const x = EX.find(t => t.id === currentId);
+  setStatus('运行中…');
+  const res = await runCase($('#code').value, $('#stdin').value);
+  showRun(res);
+  setStatus(res.err ? '运行出错' : '运行完成', res.err ? 'bad' : 'ok');
+}
+
+async function submit(){
+  if(!currentId) return;
+  saveCode();
+  const x = EX.find(t => t.id === currentId);
+  const code = $('#code').value;
+  const box = $('#out');
+  box.hidden = false;
+  box.innerHTML = '<div class="out-line">判题中…</div>';
+  setStatus('判题中…');
+  let passed = 0;
+  const rows = [];
+  for(let i=0;i<x.cases.length;i++){
+    const c = x.cases[i];
+    const res = await runCase(code, c.stdin);
+    const ok = !res.err && norm(res.out) === norm(c.expect);
+    if(ok) passed++;
+    rows.push({i, c, res, ok});
+    box.innerHTML = '<div class="out-line">判题中… ' + (i+1) + ' / ' + x.cases.length + '</div>';
+  }
+  const all = passed === x.cases.length;
+  let html = '<div class="out-line">测试点 ' + passed + ' / ' + x.cases.length + (all ? ' · 全过' : '') + '</div>';
+  rows.forEach(r => {
+    html += '<div class="case ' + (r.ok ? 'pass' : 'fail') + '">';
+    html += '<div class="case-head">' + (r.ok ? '✓' : '✗') + ' 测试点 ' + (r.i+1) + '</div>';
+    html += '<div class="kv">输入：' + esc(r.c.stdin || '（无）') + '</div>';
+    if(!r.ok){
+      html += '<div class="kv">期望：' + esc(r.c.expect) + '</div>';
+      html += '<div class="kv">实际：' + esc(r.res.out || '（无输出）') + '</div>';
+      if(r.res.err) html += '<div class="kv">错误：' + esc(r.res.err) + '</div>';
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  if(all){
+    progress[currentId] = true;
+    save(KEY_PROG, progress);
+    setStatus('全过，已记录', 'ok');
+  }else{
+    setStatus('过了 ' + passed + ' / ' + x.cases.length + '，再改改', 'bad');
+  }
+  renderList();
+}
+
+$('#code').addEventListener('input', () => { saveCode(); });
+$('#code').addEventListener('keydown', e => {
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    const el = e.target, s = el.selectionStart, t = el.selectionEnd;
+    el.value = el.value.slice(0,s) + '    ' + el.value.slice(t);
+    el.selectionStart = el.selectionEnd = s + 4;
+    saveCode();
+  }
+});
+$('#runBtn').onclick = runOne;
+$('#submitBtn').onclick = submit;
+$('#solutionBtn').onclick = () => {
+  $('#solutionBox').classList.toggle('hidden');
+};
+$('#fillSolution').onclick = () => {
+  const x = EX.find(t => t.id === currentId);
+  if(!x) return;
+  $('#code').value = x.solution;
+  saveCode();
+  setStatus('参考答案已填入，先读懂再改', 'ok');
+};
+$('#resetBtn').onclick = () => {
+  if(!currentId) return;
+  const x = EX.find(t => t.id === currentId);
+  if(!confirm('清空这道题的代码？')) return;
+  delete codes[currentId];
+  save(KEY_CODE, codes);
+  $('#code').value = '# ' + currentId + ' ' + x.title + '\n\n';
+  setStatus('已重置');
+};
+startWorker();
+selectTask(currentId);
+})();
+</script>
+</body>
+</html>
